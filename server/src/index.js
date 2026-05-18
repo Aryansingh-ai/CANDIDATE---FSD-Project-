@@ -10,6 +10,13 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+app.get('/', (req, res) => {
+  res.json({
+    status: 'ok',
+    message: 'Candidate Shortlisting API is running'
+  });
+});
+
 app.use('/api', routes);
 
 app.use((req, res) => {
