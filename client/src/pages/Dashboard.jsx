@@ -5,16 +5,22 @@ import StatCard from '../shared/StatCard'
 import { ResponsiveContainer, AreaChart, Area, Tooltip } from 'recharts'
 import { motion } from 'framer-motion'
 import CandidateForm from '../components/CandidateForm'
+import { apiUrl } from '../lib/api'
 
 export default function Dashboard(){
   const [employees, setEmployees] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch('/api/employees')
-      .then(r => r.json())
+    fetch(apiUrl('/api/employees'))
+      .then(async r => {
+        const ct = r.headers.get('content-type') || ''
+        if (!ct.includes('application/json')) return []
+        const data = await r.json().catch(() => [])
+        return Array.isArray(data) ? data : []
+      })
       .then(data => {
-        setEmployees(data || [])
+        setEmployees(data)
         setLoading(false)
       })
       .catch(() => setLoading(false))

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import ResultsView from './ResultsView'
 import { motion } from 'framer-motion'
+import { apiUrl } from '../lib/api'
 
 export default function JobForm() {
   const [required, setRequired] = useState('')
@@ -12,7 +13,7 @@ export default function JobForm() {
     e.preventDefault()
     setLoading(true)
     const body = { requiredSkills: required.split(',').map(s=>s.trim()).filter(Boolean), minExperience: Number(minExp) }
-    const res = await fetch('/api/match', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    const res = await fetch(apiUrl('/api/match'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     const data = await res.json()
     setResults({ basic: data, job: body })
     setLoading(false)
@@ -22,7 +23,7 @@ export default function JobForm() {
     e && e.preventDefault()
     setLoading(true)
     const body = { requiredSkills: required.split(',').map(s=>s.trim()).filter(Boolean), minExperience: Number(minExp) }
-    const res = await fetch('/api/ai/shortlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    const res = await fetch(apiUrl('/api/ai/shortlist'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     const data = await res.json()
     setResults({ ...data, job: body })
     setLoading(false)

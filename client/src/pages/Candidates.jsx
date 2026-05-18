@@ -3,7 +3,7 @@ import Sidebar from '../shared/Sidebar'
 import Topbar from '../shared/Topbar'
 import CandidateTable from '../shared/CandidateTable'
 import CandidateForm from '../components/CandidateForm'
-import { apiRequest } from '../lib/api'
+import { apiRequest, apiUrl } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 
 export default function Candidates(){
@@ -24,8 +24,13 @@ export default function Candidates(){
   const [sortDir, setSortDir] = useState('asc')
 
   const fetchEmployees = () => {
-    fetch('/api/employees')
-      .then(r => r.json())
+    fetch(apiUrl('/api/employees'))
+      .then(async r => {
+        const ct = r.headers.get('content-type') || ''
+        if (!ct.includes('application/json')) return []
+        const data = await r.json().catch(() => [])
+        return Array.isArray(data) ? data : []
+      })
       .then(setEmployees)
       .catch(() => {})
   }

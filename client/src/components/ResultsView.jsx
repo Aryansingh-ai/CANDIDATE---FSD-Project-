@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { apiUrl } from '../lib/api'
 
 function ScoreRow({ c, score, skills, onAsk }){
   const pct = Math.round((score || 0) * 100)
@@ -34,7 +35,7 @@ export default function ResultsView({ data }){
     const id = candidate._id || candidate.email
     setLoadingMap(m=>({ ...m, [id]: true }))
     try {
-      const res = await fetch('/api/ai/questions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ candidateId: candidate._id, job }) })
+      const res = await fetch(apiUrl('/api/ai/questions'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ candidateId: candidate._id, job }) })
       const json = await res.json()
       setQuestionsMap(m=>({ ...m, [id]: json.questions }))
     } catch (err) {

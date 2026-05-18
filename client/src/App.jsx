@@ -4,12 +4,13 @@ import JobForm from './components/JobForm'
 import CandidateList from './components/CandidateList'
 import Navbar from './components/Navbar'
 import { motion } from 'framer-motion'
+import { apiUrl } from './lib/api'
 
 export default function App() {
   const [candidates, setCandidates] = useState([])
 
   useEffect(() => {
-    fetch('/api/candidates').then(r => r.json()).then(setCandidates).catch(()=>{})
+    fetch(apiUrl('/api/candidates')).then(r => r.json()).then(setCandidates).catch(()=>{})
   }, [])
 
   return (

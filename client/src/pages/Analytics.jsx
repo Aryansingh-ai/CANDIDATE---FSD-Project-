@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import Sidebar from '../shared/Sidebar'
 import Topbar from '../shared/Topbar'
 import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, Tooltip } from 'recharts'
+import { apiUrl } from '../lib/api'
 
 export default function Analytics(){
   const [employees, setEmployees] = useState([])
@@ -16,11 +17,16 @@ export default function Analytics(){
   }
 
   useEffect(() => {
-    fetch('/api/employees')
-      .then(r => r.json())
+    fetch(apiUrl('/api/employees'))
+      .then(async r => {
+        const ct = r.headers.get('content-type') || ''
+        if (!ct.includes('application/json')) return []
+        const data = await r.json().catch(() => [])
+        return Array.isArray(data) ? data : []
+      })
       .then(data => {
-        setEmployees(data || [])
-        
+        setEmployees(data)
+
         const departmentCounts = {}
         data.forEach(c => {
           departmentCounts[c.department] = (departmentCounts[c.department] || 0) + 1
@@ -30,7 +36,7 @@ export default function Analytics(){
           .sort((a, b) => b.value - a.value)
           .slice(0, 5)
         setDepartmentData(departmentsArray.length > 0 ? departmentsArray : [{name: 'No data', value: 1}])
-        
+
         const distribution = [
           { name: '0-20', v: 0 },
           { name: '20-40', v: 0 },
@@ -48,6 +54,7 @@ export default function Analytics(){
         })
         setScoreData(distribution)
       })
+      .catch(() => {})
   }, [])
 
   const colors = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6']

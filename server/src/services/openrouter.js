@@ -1,6 +1,8 @@
 const axios = require('axios');
 
 const OPENROUTER_API = 'https://openrouter.ai/api/v1/chat/completions';
+// Use a real, available model on OpenRouter
+const OPENROUTER_MODEL = 'openai/gpt-4o-mini';
 
 async function aiRankAndExplain(job, candidates) {
   const apiKey = process.env.OPENROUTER_API_KEY;
@@ -13,7 +15,7 @@ async function aiRankAndExplain(job, candidates) {
   const prompt = `Job requires: ${(job.requiredSkills || []).join(', ')} (${job.minExperience || 0}+ years experience)\nCandidates:\n${candidatesText}\n\nRank candidates and explain why.`;
 
   const body = {
-    model: 'openai/gpt-5.2',
+    model: OPENROUTER_MODEL,
     messages: [
       { role: 'user', content: prompt }
     ],
@@ -40,7 +42,7 @@ async function aiGenerateInterviewQuestions(job, candidate) {
   const prompt = `Generate 6 interview questions tailored to the following candidate and job requirements.\n\nJob requirements: ${job.requiredSkills?.join(', ') || 'N/A'} (min ${job.minExperience || 0} years)\n\nCandidate: ${candidate.name} - Skills: ${candidate.skills?.join(', ') || 'N/A'} - Experience: ${candidate.experience || 0} years\n\nProvide: 1) short list of suggested interview questions, 2) one-line rationale for each question.`;
 
   const body = {
-    model: 'openai/gpt-5.2',
+    model: OPENROUTER_MODEL,
     messages: [ { role: 'user', content: prompt } ],
     temperature: 0.2,
     max_tokens: 800
@@ -82,7 +84,7 @@ async function aiRecommendEmployees(payload = {}) {
   }
 
   const body = {
-    model: 'openai/gpt-5.2',
+    model: OPENROUTER_MODEL,
     messages: [{ role: 'user', content: prompt }],
     temperature: 0.2,
     max_tokens: 800

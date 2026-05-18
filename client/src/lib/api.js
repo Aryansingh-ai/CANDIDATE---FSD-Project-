@@ -25,6 +25,13 @@ export function getAuthToken() {
   return localStorage.getItem('employee-token') || '';
 }
 
+export function apiUrl(path) {
+  const baseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+  if (!baseUrl) return path
+  if (path.startsWith('http://') || path.startsWith('https://')) return path
+  return `${baseUrl}${path.startsWith('/') ? path : `/${path}`}`
+}
+
 export async function apiRequest(url, options = {}) {
   const { skipAuth = false, body, headers = {}, ...rest } = options;
   const finalHeaders = { ...headers };
@@ -42,7 +49,7 @@ export async function apiRequest(url, options = {}) {
     requestBody = JSON.stringify(requestBody);
   }
 
-  const response = await fetch(url, {
+  const response = await fetch(apiUrl(url), {
     ...rest,
     headers: finalHeaders,
     body: requestBody

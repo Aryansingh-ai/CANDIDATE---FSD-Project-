@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import Sidebar from '../shared/Sidebar'
 import Topbar from '../shared/Topbar'
-import { apiRequest } from '../lib/api'
+import { apiRequest, apiUrl } from '../lib/api'
 
 export default function Matching(){
   const [employees, setEmployees] = useState([])
@@ -12,7 +12,7 @@ export default function Matching(){
   const [error, setError] = useState('')
 
   useEffect(() => {
-    fetch('/api/employees')
+    fetch(apiUrl('/api/employees'))
       .then(r => r.json())
       .then(data => {
         setEmployees(data || [])
