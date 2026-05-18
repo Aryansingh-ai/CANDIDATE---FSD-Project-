@@ -1,0 +1,11 @@
+cd server
+npm install
+cp .env.example .env
+# edit .env to set MONGODB_URI and OPENROUTER_API_KEY
+npm run dev
+
+
+cd client
+npm install
+npm run dev
+
